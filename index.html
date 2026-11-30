@@ -211,27 +211,99 @@
   </main>
 
   <script>
-    const greetings = {
-      bodroe: [
-        "Доброе утро, Элина. Энергия уже с тобой — <em>пусть день отвечает тем же</em>.",
-        "Элина, сегодня ты свежая и собранная. <em>Мир готов к твоим шагам</em>.",
-        "Привет, Элина. Бодрость — твой якорь. <em>Начни с малого и разгонись</em>."
-      ],
-      nervnoe: [
-        "Элина, дыши глубже. Нервы — не враг, а сигнал. <em>Ты справишься спокойнее, чем кажется</em>.",
-        "Привет. Сегодня можно идти мягче. <em>Один спокойный шаг — уже победа</em>.",
-        "Элина, тревога не отменяет твою силу. <em>Ты здесь, и этого достаточно</em>."
-      ],
-      apatichnoe: [
-        "Элина, не нужно быть яркой сегодня. <em>Пусть день будет тихим и честным</em>.",
-        "Привет. Апатия — тоже пауза. <em>Сделай только то, что согреет</em>.",
-        "Элина, можно двигаться медленно. <em>Даже лёгкий жест — уже начало</em>."
-      ],
-      dinamichnoe: [
-        "Элина, ты в потоке — <em>лови ритм и не тормози</em>.",
-        "Привет, Элина. Динамика с тобой. <em>Пусть день будет резким и живым</em>.",
-        "Энергия бьёт ключом. <em>Направь её туда, где хочется победить</em>."
-      ]
+    const parts = {
+      bodroe: {
+        openings: [
+          "Доброе утро, Элина.",
+          "Привет, Элина.",
+          "Элина, ты здесь — и это уже хорошо.",
+          "С добрым днём, Элина.",
+          "Элина, утро на твоей стороне."
+        ],
+        middles: [
+          "Бодрость уже в теле.",
+          "Сегодня ты свежая и собранная.",
+          "Энергия лёгкая и ясная.",
+          "Внутри тихое «можно» вместо «надо».",
+          "Силы есть — даже если ещё не разогналась."
+        ],
+        endings: [
+          "пусть день отвечает тем же",
+          "мир готов к твоим шагам",
+          "начни с малого и разгонись",
+          "возьми этот импульс и неси его дальше",
+          "сегодня всё начинается с тебя"
+        ]
+      },
+      nervnoe: {
+        openings: [
+          "Элина, дыши глубже.",
+          "Привет. Можно медленнее.",
+          "Элина, ты не одна в этом ощущении.",
+          "Тихое приветствие для тебя.",
+          "Элина, давай без спешки."
+        ],
+        middles: [
+          "Нервы — не враг, а сигнал.",
+          "Тревога не отменяет твою силу.",
+          "Сегодня можно идти мягче.",
+          "Волнение можно не разгонять.",
+          "Сердце колотится — и всё равно ты здесь."
+        ],
+        endings: [
+          "ты справишься спокойнее, чем кажется",
+          "один спокойный шаг — уже победа",
+          "ты здесь, и этого достаточно",
+          "разреши себе паузу без вины",
+          "мягкость сегодня сильнее жёсткости"
+        ]
+      },
+      apatichnoe: {
+        openings: [
+          "Элина, не нужно быть яркой сегодня.",
+          "Привет. День может быть тихим.",
+          "Элина, можно двигаться медленно.",
+          "Мягкое утро тебе, Элина.",
+          "Элина, без давления — просто привет."
+        ],
+        middles: [
+          "Апатия — тоже пауза.",
+          "Серое настроение имеет право быть.",
+          "Сил немного — и это нормально.",
+          "Можно не тянуться к большому.",
+          "Даже лёгкий жест уже считается."
+        ],
+        endings: [
+          "пусть день будет тихим и честным",
+          "сделай только то, что согреет",
+          "даже крошечный шаг — уже начало",
+          "береги тепло и не требуй от себя лишнего",
+          "сегодня достаточно просто быть"
+        ]
+      },
+      dinamichnoe: {
+        openings: [
+          "Элина, ты в потоке.",
+          "Привет, Элина — темп уже твой.",
+          "Элина, энергия бьёт ключом.",
+          "Динамичный день начинается, Элина.",
+          "Элина, скорость с тобой."
+        ],
+        middles: [
+          "Ритм уже внутри.",
+          "Хочется двигаться — и это можно.",
+          "Импульс острый и живой.",
+          "Сегодня не день для тормозов.",
+          "Драйв просит действия."
+        ],
+        endings: [
+          "лови ритм и не тормози",
+          "пусть день будет резким и живым",
+          "направь силу туда, где хочется победить",
+          "сделай первый смелый шаг прямо сейчас",
+          "пусть движение принесёт тебе радость"
+        ]
+      }
     };
 
     const moodButtons = document.querySelectorAll(".mood");
@@ -239,6 +311,7 @@
     const greetingText = document.getElementById("greeting-text");
     const dateLine = document.getElementById("date-line");
     const storageKey = "elina-daily-greeting";
+    const lastByMood = {};
 
     function todayKey() {
       const d = new Date();
@@ -253,9 +326,19 @@
       });
     }
 
-    function pickGreeting(mood) {
-      const list = greetings[mood];
-      return list[Math.floor(Math.random() * list.length)];
+    function pick(list, avoid) {
+      const options = list.length > 1 ? list.filter((item) => item !== avoid) : list;
+      return options[Math.floor(Math.random() * options.length)];
+    }
+
+    function generateGreeting(mood) {
+      const set = parts[mood];
+      const prev = lastByMood[mood] || {};
+      const opening = pick(set.openings, prev.opening);
+      const middle = pick(set.middles, prev.middle);
+      const ending = pick(set.endings, prev.ending);
+      lastByMood[mood] = { opening, middle, ending };
+      return `${opening} ${middle} <em>${ending}</em>.`;
     }
 
     function showGreeting(mood, text, animate = true) {
@@ -278,10 +361,10 @@
       }
     }
 
-    function saveChoice(mood, text) {
+    function saveChoice(mood) {
       localStorage.setItem(
         storageKey,
-        JSON.stringify({ date: todayKey(), mood, text })
+        JSON.stringify({ date: todayKey(), mood })
       );
     }
 
@@ -290,8 +373,8 @@
         const raw = localStorage.getItem(storageKey);
         if (!raw) return;
         const saved = JSON.parse(raw);
-        if (saved.date === todayKey() && greetings[saved.mood]) {
-          showGreeting(saved.mood, saved.text, false);
+        if (saved.date === todayKey() && parts[saved.mood]) {
+          showGreeting(saved.mood, generateGreeting(saved.mood), false);
         }
       } catch (_) {}
     }
@@ -299,9 +382,9 @@
     moodButtons.forEach((btn) => {
       btn.addEventListener("click", () => {
         const mood = btn.dataset.mood;
-        const text = pickGreeting(mood);
+        const text = generateGreeting(mood);
         showGreeting(mood, text, true);
-        saveChoice(mood, text);
+        saveChoice(mood);
       });
     });
 
