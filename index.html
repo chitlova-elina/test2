@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Приветствие дня · Элина</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-top: #c8dde8;
+      --bg-mid: #e8d5c4;
+      --bg-bottom: #f2ebe3;
+      --ink: #2a2420;
+      --ink-soft: #5c534c;
+      --accent: #c45c3e;
+      --accent-soft: rgba(196, 92, 62, 0.12);
+      --surface: rgba(255, 252, 248, 0.55);
+      --line: rgba(42, 36, 32, 0.12);
+      --mood-bodroe: #3d7a5f;
+      --mood-nervnoe: #8a5a3c;
+      --mood-apatichnoe: #5a6b7a;
+      --mood-dinamichnoe: #b54a2f;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+    }
+
+    body {
+      font-family: "Outfit", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse 80% 50% at 20% 10%, rgba(255, 255, 255, 0.45), transparent 55%),
+        radial-gradient(ellipse 60% 40% at 85% 75%, rgba(196, 92, 62, 0.1), transparent 50%),
+        linear-gradient(165deg, var(--bg-top) 0%, var(--bg-mid) 45%, var(--bg-bottom) 100%);
+      background-attachment: fixed;
+      overflow-x: hidden;
+    }
+
+    .page {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: clamp(1.5rem, 5vw, 3.5rem);
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .brand {
+      font-family: "Cormorant Garamond", serif;
+      font-size: clamp(3.2rem, 12vw, 5.5rem);
+      font-weight: 600;
+      line-height: 0.95;
+      letter-spacing: -0.02em;
+      opacity: 0;
+      animation: rise 0.9s ease forwards 0.15s;
+    }
+
+    .brand span {
+      display: block;
+      font-style: italic;
+      font-weight: 500;
+      color: var(--accent);
+    }
+
+    .lead {
+      margin-top: 1.25rem;
+      font-weight: 300;
+      font-size: clamp(1.05rem, 2.5vw, 1.25rem);
+      color: var(--ink-soft);
+      max-width: 28ch;
+      line-height: 1.5;
+      opacity: 0;
+      animation: rise 0.9s ease forwards 0.35s;
+    }
+
+    .moods {
+      margin-top: clamp(2rem, 6vw, 3rem);
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+      opacity: 0;
+      animation: rise 0.9s ease forwards 0.5s;
+    }
+
+    @media (min-width: 520px) {
+      .moods {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .mood {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      backdrop-filter: blur(10px);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 500;
+      padding: 0.95rem 0.75rem;
+      cursor: pointer;
+      transition: background 0.25s ease, border-color 0.25s ease, transform 0.2s ease, color 0.25s ease;
+    }
+
+    .mood:hover {
+      transform: translateY(-2px);
+      border-color: rgba(42, 36, 32, 0.28);
+    }
+
+    .mood:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .mood[aria-pressed="true"] {
+      background: var(--ink);
+      color: #f8f4ef;
+      border-color: var(--ink);
+    }
+
+    .greeting {
+      margin-top: clamp(2rem, 6vw, 3.25rem);
+      min-height: 7.5rem;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    .greeting.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .greeting-label {
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      margin-bottom: 0.65rem;
+    }
+
+    .greeting-text {
+      font-family: "Cormorant Garamond", serif;
+      font-size: clamp(1.65rem, 5vw, 2.35rem);
+      font-weight: 500;
+      line-height: 1.25;
+      max-width: 22ch;
+    }
+
+    .greeting-text em {
+      font-style: italic;
+      color: var(--greeting-accent, var(--accent));
+    }
+
+    .greeting[data-mood="bodroe"] { --greeting-accent: var(--mood-bodroe); }
+    .greeting[data-mood="nervnoe"] { --greeting-accent: var(--mood-nervnoe); }
+    .greeting[data-mood="apatichnoe"] { --greeting-accent: var(--mood-apatichnoe); }
+    .greeting[data-mood="dinamichnoe"] { --greeting-accent: var(--mood-dinamichnoe); }
+
+    .date-line {
+      margin-top: auto;
+      padding-top: 3rem;
+      font-size: 0.85rem;
+      font-weight: 400;
+      color: var(--ink-soft);
+      opacity: 0;
+      animation: rise 0.9s ease forwards 0.65s;
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <h1 class="brand">Элина<span>Приветствие дня</span></h1>
+    <p class="lead">Выбери настроение — и день начнётся с нужных слов.</p>
+
+    <div class="moods" role="group" aria-label="Настроение">
+      <button type="button" class="mood" data-mood="bodroe" aria-pressed="false">Бодрое</button>
+      <button type="button" class="mood" data-mood="nervnoe" aria-pressed="false">Нервное</button>
+      <button type="button" class="mood" data-mood="apatichnoe" aria-pressed="false">Апатичное</button>
+      <button type="button" class="mood" data-mood="dinamichnoe" aria-pressed="false">Динамичное</button>
+    </div>
+
+    <section class="greeting" id="greeting" aria-live="polite" hidden>
+      <p class="greeting-label">Твоё приветствие</p>
+      <p class="greeting-text" id="greeting-text"></p>
+    </section>
+
+    <p class="date-line" id="date-line"></p>
+  </main>
+
+  <script>
+    const greetings = {
+      bodroe: [
+        "Доброе утро, Элина. Энергия уже с тобой — <em>пусть день отвечает тем же</em>.",
+        "Элина, сегодня ты свежая и собранная. <em>Мир готов к твоим шагам</em>.",
+        "Привет, Элина. Бодрость — твой якорь. <em>Начни с малого и разгонись</em>."
+      ],
+      nervnoe: [
+        "Элина, дыши глубже. Нервы — не враг, а сигнал. <em>Ты справишься спокойнее, чем кажется</em>.",
+        "Привет. Сегодня можно идти мягче. <em>Один спокойный шаг — уже победа</em>.",
+        "Элина, тревога не отменяет твою силу. <em>Ты здесь, и этого достаточно</em>."
+      ],
+      apatichnoe: [
+        "Элина, не нужно быть яркой сегодня. <em>Пусть день будет тихим и честным</em>.",
+        "Привет. Апатия — тоже пауза. <em>Сделай только то, что согреет</em>.",
+        "Элина, можно двигаться медленно. <em>Даже лёгкий жест — уже начало</em>."
+      ],
+      dinamichnoe: [
+        "Элина, ты в потоке — <em>лови ритм и не тормози</em>.",
+        "Привет, Элина. Динамика с тобой. <em>Пусть день будет резким и живым</em>.",
+        "Энергия бьёт ключом. <em>Направь её туда, где хочется победить</em>."
+      ]
+    };
+
+    const moodButtons = document.querySelectorAll(".mood");
+    const greetingEl = document.getElementById("greeting");
+    const greetingText = document.getElementById("greeting-text");
+    const dateLine = document.getElementById("date-line");
+    const storageKey = "elina-daily-greeting";
+
+    function todayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+    }
+
+    function formatDate() {
+      return new Date().toLocaleDateString("ru-RU", {
+        weekday: "long",
+        day: "numeric",
+        month: "long"
+      });
+    }
+
+    function pickGreeting(mood) {
+      const list = greetings[mood];
+      return list[Math.floor(Math.random() * list.length)];
+    }
+
+    function showGreeting(mood, text, animate = true) {
+      moodButtons.forEach((btn) => {
+        btn.setAttribute("aria-pressed", String(btn.dataset.mood === mood));
+      });
+
+      greetingEl.hidden = false;
+      greetingEl.dataset.mood = mood;
+
+      if (animate) {
+        greetingEl.classList.remove("is-visible");
+        requestAnimationFrame(() => {
+          greetingText.innerHTML = text;
+          requestAnimationFrame(() => greetingEl.classList.add("is-visible"));
+        });
+      } else {
+        greetingText.innerHTML = text;
+        greetingEl.classList.add("is-visible");
+      }
+    }
+
+    function saveChoice(mood, text) {
+      localStorage.setItem(
+        storageKey,
+        JSON.stringify({ date: todayKey(), mood, text })
+      );
+    }
+
+    function restoreChoice() {
+      try {
+        const raw = localStorage.getItem(storageKey);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (saved.date === todayKey() && greetings[saved.mood]) {
+          showGreeting(saved.mood, saved.text, false);
+        }
+      } catch (_) {}
+    }
+
+    moodButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const mood = btn.dataset.mood;
+        const text = pickGreeting(mood);
+        showGreeting(mood, text, true);
+        saveChoice(mood, text);
+      });
+    });
+
+    dateLine.textContent = formatDate();
+    restoreChoice();
+  </script>
+</body>
+</html>
